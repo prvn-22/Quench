@@ -11,6 +11,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/screenshot.png" width="720" alt="Quench settings window showing the popup preview, snooze and display options">
+</p>
+
 Quench lives in your menu bar and, on the schedule you choose, slides a small frosted-glass card into the corner of your screen with a casual line like *"Camel mode: ON — top up the tank, champ."* Tap **Done** when you've had a sip, or **Snooze** to be nudged again in a few minutes. No two reminders in a row say the same thing.
 
 ## Install
