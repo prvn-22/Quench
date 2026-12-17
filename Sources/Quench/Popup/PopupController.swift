@@ -16,7 +16,7 @@ final class PopupController {
     private var duration: TimeInterval = 25
     private var onFinish: ((Outcome) -> Void)?
 
-    enum Outcome { case done, snoozed, timedOut, replaced }
+    enum Outcome { case done, snoozed, dismissed, timedOut, replaced }
 
     var isShowing: Bool { panel != nil && !finished }
 
@@ -65,7 +65,8 @@ final class PopupController {
         let host = FirstMouseHostingView(rootView: PopupView(
             model: model,
             onDone: { [weak self] in self?.close(outcome: .done, animated: true) },
-            onSnooze: { [weak self] in self?.close(outcome: .snoozed, animated: true) }))
+            onSnooze: { [weak self] in self?.close(outcome: .snoozed, animated: true) },
+            onDismiss: { [weak self] in self?.close(outcome: .dismissed, animated: true) }))
         host.frame = fx.bounds
         host.autoresizingMask = [.width, .height]
         fx.addSubview(host)

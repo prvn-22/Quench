@@ -78,7 +78,7 @@ struct PopupPane: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(LinearGradient(colors: [Color(red: 0.38, green: 0.30, blue: 0.82), Color(red: 0.95, green: 0.55, blue: 0.45)],
                                          startPoint: .topLeading, endPoint: .bottomTrailing))
-                PopupView(model: model, onDone: {}, onSnooze: {})
+                PopupView(model: model, onDone: {}, onSnooze: {}, onDismiss: {})
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .shadow(color: .black.opacity(0.25), radius: 12, y: 4)

@@ -60,6 +60,10 @@ struct MenuBarView: View {
                 }
                 MenuRow(symbol: "drop", title: "Sip now") { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { app.showPopup(isTest: true) } }
                 MenuRow(symbol: "plus.circle", title: "Log a sip") { app.logSip() }
+                if let last = app.lastUndoableSip(now: now) {
+                    MenuRow(symbol: "arrow.uturn.backward", title: "Undo last sip",
+                            detail: Self.sipTime.string(from: last)) { app.undoLastSip() }
+                }
                 if app.settings.enabled && !paused && app.scheduler.nextFireDate != nil {
                     MenuRow(symbol: "forward.end", title: "Skip next reminder") { app.scheduler.skipNext() }
                 }
@@ -86,6 +90,12 @@ struct MenuBarView: View {
     }
 
     private func dismiss() { NSApp.keyWindow?.orderOut(nil) }
+
+    private static let sipTime: DateFormatter = {
+        let f = DateFormatter()
+        f.timeStyle = .short
+        return f
+    }()
 }
 
 private struct PauseRow: View {
@@ -123,6 +133,7 @@ private struct PauseRow: View {
 struct MenuRow: View {
     var symbol: String
     var title: String
+    var detail: String? = nil
     var shortcut: String? = nil
     var tint: Color? = nil
     var action: () -> Void
@@ -134,6 +145,7 @@ struct MenuRow: View {
                 Image(systemName: symbol).frame(width: 18).foregroundStyle(tint ?? .secondary)
                 Text(title).font(.system(size: 13)).foregroundStyle(tint ?? .primary)
                 Spacer()
+                if let detail { Text(detail).font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit() }
                 if let shortcut { Text(shortcut).font(.system(size: 12)).foregroundStyle(.tertiary) }
             }
             .padding(.horizontal, 10).padding(.vertical, 7)

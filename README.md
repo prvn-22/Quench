@@ -15,7 +15,7 @@
   <img src="docs/screenshot.png" width="720" alt="Quench settings window showing the popup preview, snooze and display options">
 </p>
 
-Quench lives in your menu bar and, on the schedule you choose, slides a small frosted-glass card into the corner of your screen with a casual line like *"Camel mode: ON — top up the tank, champ."* Tap **Done** when you've had a sip, or **Snooze** to be nudged again in a few minutes. No two reminders in a row say the same thing.
+Quench lives in your menu bar and, on the schedule you choose, slides a small frosted-glass card into the corner of your screen with a casual line like *"Camel mode: ON — top up the tank, champ."* Tap **Done** when you've had a sip, **Snooze** to be nudged again in a few minutes, or **✕** to dismiss it until the next one. No two reminders in a row say the same thing.
 
 ## Install
 
@@ -49,16 +49,17 @@ Removes the app, its login item, settings and stats.
 ## Features
 
 - **Your schedule** — pick days, up to four time windows, and a frequency from 1 minute to 3 hours. Window end times are inclusive.
-- **Snooze & pause** — snooze from the popup (2–15 min or custom). Pause from the menu bar for 30 min, 1 h, 2 h or until tomorrow, or skip just the next reminder.
+- **Snooze, dismiss & pause** — snooze from the popup (2–15 min or custom), or dismiss it and wait for the next scheduled reminder. Pause from the menu bar for 30 min, 1 h, 2 h or until tomorrow, or skip just the next reminder.
 - **Never in the way** — the popup floats above every app (even fullscreen) without stealing keyboard focus, pauses its countdown while you hover over it, and is skipped while your screen is locked. Reminders missed while your Mac slept are never shown late.
 - **Never boring** — 119 built-in messages in a shuffle bag (no repeats until you've seen them all), plus your own.
-- **Gentle stats** — sips today vs. your goal, a 7-day chart and a streak.
+- **Gentle stats** — sips today vs. your goal and a streak, plus history for the past week, month, 6 months or year: total and average sips, goal-met days, best day, longest streak, reminders snoozed and dismissed, and the change against the previous period. Keeps two years of history.
+- **Undo** — logged a sip by mistake? **Undo last sip** in the menu bar takes back sips logged today, newest first.
 - **Native & light** — SwiftUI/AppKit, ~22 MB of memory, ~0 % CPU: one timer is armed for the next reminder and nothing runs in between. Respects light/dark mode, Reduce Motion and VoiceOver.
 - **Private** — everything stays on your Mac. The only network call is an optional once-a-day check of GitHub Releases for updates (can be turned off).
 
 ## Using Quench
 
-Click the 💧 in the menu bar for status, **Sip now**, **Log a sip**, **Pause** and **Settings…** (⌘,). Settings has six sections: General, Schedule, Popup, Messages, Stats, About. Changes apply instantly.
+Click the 💧 in the menu bar for status, **Sip now**, **Log a sip**, **Undo last sip**, **Pause** and **Settings…** (⌘,). Settings has six sections: General, Schedule, Popup, Messages, Stats, About. Changes apply instantly.
 
 Defaults: Mon–Fri · 10 AM–1 PM and 2–5 PM · every 10 minutes · snooze 5 minutes · popup stays 25 seconds, top-right.
 

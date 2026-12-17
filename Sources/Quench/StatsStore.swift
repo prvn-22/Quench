@@ -4,15 +4,29 @@ struct DayStats: Codable, Equatable {
     var shown = 0
     var done = 0
     var snoozed = 0
+    var dismissed = 0
+
+    init(shown: Int = 0, done: Int = 0, snoozed: Int = 0, dismissed: Int = 0) {
+        self.shown = shown; self.done = done; self.snoozed = snoozed; self.dismissed = dismissed
+    }
+
+    // Tolerates v1 files, which have no `dismissed` key.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        shown = try c.decodeIfPresent(Int.self, forKey: .shown) ?? 0
+        done = try c.decodeIfPresent(Int.self, forKey: .done) ?? 0
+        snoozed = try c.decodeIfPresent(Int.self, forKey: .snoozed) ?? 0
+        dismissed = try c.decodeIfPresent(Int.self, forKey: .dismissed) ?? 0
+    }
 }
 
-/// Per-day counters persisted as JSON in Application Support. Keeps 90 days.
+/// Per-day counters persisted as JSON in Application Support. Keeps about two years.
 final class StatsStore: ObservableObject {
     @Published private(set) var days: [String: DayStats] = [:]
 
     private let fileURL: URL
     private let calendar: Calendar
-    static let retentionDays = 90
+    static let retentionDays = 730
 
     init(fileURL: URL = StatsStore.defaultURL, calendar: Calendar = .current) {
         self.fileURL = fileURL
@@ -40,6 +54,23 @@ final class StatsStore: ObservableObject {
     func recordShown(at date: Date = Date()) { mutate(date) { $0.shown += 1 } }
     func recordDone(at date: Date = Date()) { mutate(date) { $0.done += 1 } }
     func recordSnoozed(at date: Date = Date()) { mutate(date) { $0.snoozed += 1 } }
+    func recordDismissed(at date: Date = Date()) { mutate(date) { $0.dismissed += 1 } }
+
+    /// Takes back one sip from the day containing `date`. Returns false if that day had none.
+    @discardableResult
+    func removeDone(at date: Date) -> Bool {
+        guard stats(for: date).done > 0 else { return false }
+        mutate(date) { $0.done -= 1 }
+        return true
+    }
+
+    /// The first day that has any recorded data, if any.
+    var firstTrackedDay: Date? {
+        guard let k = days.keys.min() else { return nil }
+        let parts = k.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
 
     func resetAll() {
         days = [:]

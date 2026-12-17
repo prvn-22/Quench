@@ -11,6 +11,9 @@ final class AppState: ObservableObject {
     let scheduler: Scheduler
     let updates: UpdateChecker
     let popup = PopupController()
+    /// When each undoable sip was logged, oldest first. Only kept in memory: undo is for quick corrections.
+    @Published private(set) var undoableSips: [Date] = []
+    static let maxUndoableSips = 50
     private var cancellables = Set<AnyCancellable>()
 
     init(store: SettingsStore = SettingsStore(), stats: StatsStore = StatsStore(),
@@ -51,17 +54,44 @@ final class AppState: ObservableObject {
             guard let self else { return }
             switch outcome {
             case .done:
-                self.stats.recordDone()
+                self.logSip()
             case .snoozed:
                 self.stats.recordSnoozed()
                 if !isTest { self.scheduler.snooze() }
+            case .dismissed:
+                // No sip and no snooze: the regular schedule just carries on.
+                if !isTest { self.stats.recordDismissed() }
             case .timedOut, .replaced:
                 break
             }
         }
     }
 
-    func logSip() { stats.recordDone() }
+    func logSip(at date: Date = Date()) {
+        stats.recordDone(at: date)
+        undoableSips.append(date)
+        if undoableSips.count > Self.maxUndoableSips { undoableSips.removeFirst(undoableSips.count - Self.maxUndoableSips) }
+    }
+
+    /// The most recent sip that can still be undone: one logged today, while Quench has been running.
+    func lastUndoableSip(now: Date = Date()) -> Date? {
+        guard let last = undoableSips.last, Calendar.current.isDate(last, inSameDayAs: now) else { return nil }
+        return last
+    }
+
+    func resetStats() {
+        stats.resetAll()
+        undoableSips = []
+        popup.updateSips(0)
+    }
+
+    /// Takes back the most recent sip logged today (from the popup's Done or from "Log a sip").
+    func undoLastSip(now: Date = Date()) {
+        guard let last = lastUndoableSip(now: now) else { return }
+        undoableSips.removeLast()
+        stats.removeDone(at: last)
+        popup.updateSips(stats.today.done)
+    }
 
     // MARK: Login item
 

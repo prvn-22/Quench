@@ -19,6 +19,7 @@ struct PopupView: View {
     @ObservedObject var model: PopupModel
     var onDone: () -> Void
     var onSnooze: () -> Void
+    var onDismiss: () -> Void
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -33,6 +34,7 @@ struct PopupView: View {
                     Text(model.message.title)
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .lineLimit(1)
+                        .padding(.trailing, 18)   // clear of the dismiss button
                     Text(model.message.body)
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
@@ -77,6 +79,20 @@ struct PopupView: View {
                 }
                 .allowsHitTesting(false)
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(Color.primary.opacity(0.1)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 10).padding(.trailing, 10)
+            .help("Dismiss")
+            .accessibilityLabel("Dismiss reminder")
         }
         .frame(width: PopupController.size.width, height: PopupController.size.height)
         .accessibilityElement(children: .contain)

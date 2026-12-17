@@ -17,13 +17,26 @@ enum Snapshot {
                            stats: StatsStore(fileURL: tmp),
                            messages: MessageStore(defaults: UserDefaults(suiteName: suite)!),
                            updates: UpdateChecker(defaults: UserDefaults(suiteName: suite)!))
-        // Demo data: a believable week.
+        // Demo data: a believable year, ending with a fixed, believable week.
         let cal = Calendar.current
-        for (offset, n) in [(6, 12), (5, 16), (4, 15), (3, 9), (2, 18), (1, 15), (0, 7)] {
-            let d = cal.date(byAdding: .day, value: -offset, to: Date())!
-            for _ in 0..<n { app.stats.recordShown(at: d); app.stats.recordDone(at: d) }
+        let lastWeek = [6: 12, 5: 16, 4: 15, 3: 9, 2: 18, 1: 15, 0: 7]
+        var seed: UInt64 = 42
+        func rand(_ n: Int) -> Int {   // deterministic, so snapshots are stable
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            return Int((seed >> 33) % UInt64(n))
         }
-        app.stats.recordSnoozed()
+        for offset in (0..<365).reversed() {
+            let d = cal.date(byAdding: .day, value: -offset, to: Date())!
+            let weekday = cal.component(.weekday, from: d)
+            let workday = (2...6).contains(weekday)
+            let trend = 8 + (365 - offset) / 60            // slowly building the habit
+            let n = lastWeek[offset] ?? (workday ? trend + rand(7) : rand(3))
+            let shown = workday ? max(n, 14 + rand(4)) : n
+            for i in 0..<shown { app.stats.recordShown(at: d); if i < n { app.stats.recordDone(at: d) } }
+            if workday { for _ in 0..<rand(3) { app.stats.recordSnoozed(at: d) } }
+            if workday { for _ in 0..<rand(2) { app.stats.recordDismissed(at: d) } }
+        }
+        app.logSip()
         app.scheduler.rearm()
 
         let router = AppRouter()
@@ -37,7 +50,11 @@ enum Snapshot {
             jobs.append(("onboarding-\(step + 1)", NSSize(width: 560, height: 560),
                          AnyView(OnboardingView(onFinish: {}, step: step).environmentObject(app))))
         }
-        jobs.append(("menubar", NSSize(width: 300, height: 360), AnyView(MenuBarView().environmentObject(app).background(Color(nsColor: .windowBackgroundColor)))))
+        for range in StatsRange.allCases {
+            jobs.append(("stats-\(range.rawValue.lowercased())", NSSize(width: 620, height: 980),
+                         AnyView(StatsPane(range: range).environmentObject(app).background(Color(nsColor: .windowBackgroundColor)))))
+        }
+        jobs.append(("menubar", NSSize(width: 300, height: 400), AnyView(MenuBarView().environmentObject(app).background(Color(nsColor: .windowBackgroundColor)))))
 
         let popupModel = PopupModel(message: Message(emoji: "🐪", title: "Camel mode: ON", body: "Top up the tank, champ."),
                                     sips: 7, snoozeMinutes: 5)
@@ -46,7 +63,7 @@ enum Snapshot {
                      AnyView(ZStack {
                          LinearGradient(colors: [Color(red: 0.38, green: 0.30, blue: 0.82), Color(red: 0.95, green: 0.55, blue: 0.45)],
                                         startPoint: .topLeading, endPoint: .bottomTrailing)
-                         PopupView(model: popupModel, onDone: {}, onSnooze: {})
+                         PopupView(model: popupModel, onDone: {}, onSnooze: {}, onDismiss: {})
                              .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                              .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                      })))
